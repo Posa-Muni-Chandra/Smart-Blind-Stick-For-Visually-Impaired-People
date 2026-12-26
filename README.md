@@ -1,65 +1,51 @@
-# Smart-Blind-Stick-For-Visually-Impaired-People
-This project helps visually impaired people detect obstacles while walking. it uses an ultrasonic sensor to detect objects and a buzzer to alert the user
-code 
-#define trigPin 9
-#define echoPin 10
-#define buzzer 6
-#define led 7
+# Smart Automatic Street Light
 
-long duration;
-int distance;
+An Arduino-based street light that saves energy by switching on only at night and brightening only when someone is nearby.
 
-void setup() {
-  pinMode(trigPin, OUTPUT);
-  pinMode(echoPin, INPUT);
-  pinMode(buzzer, OUTPUT);
-  pinMode(led, OUTPUT);
+## Features
+- Turns on at dusk and off at dawn using an LDR
+- Stays dim at night to save power
+- Goes to full brightness when an IR sensor detects movement
+- Returns to dim 5 seconds after the last detection
 
-  Serial.begin(9600);
-}
+## Components
+| Part | Quantity |
+|---|---|
+| Arduino Uno | 1 |
+| LDR (light sensor) | 1 |
+| IR obstacle sensor module | 3 |
+| LED | 3 |
+| 220 Ω resistor | 3 |
+| 10 kΩ resistor | 1 |
+| Breadboard and jumper wires | as needed |
 
-void loop() {
-  digitalWrite(trigPin, LOW);
-  delayMicroseconds(2);
+## Connections
+| Component | Arduino pin |
+|---|---|
+| LDR and 10 kΩ junction | A0 |
+| IR sensor 1, 2, 3 (OUT) | D2, D3, D4 |
+| LED 1, 2, 3 (through 220 Ω) | D9, D10, D11 |
+| IR sensor VCC / GND | 5V / GND |
 
-  digitalWrite(trigPin, HIGH);
-  delayMicroseconds(10);
-  digitalWrite(trigPin, LOW);
+LDR wiring: `5V -> LDR -> A0 -> 10 kΩ -> GND`. Connect each LED's short leg to GND.
 
-  duration = pulseIn(echoPin, HIGH, 30000);
+## How It Works
+| Condition | LED state |
+|---|---|
+| Daytime | Off |
+| Night, no movement | Dim (about 20%) |
+| Night, movement detected | Full brightness |
 
-  distance = duration * 0.034 / 2;
+## How to Run
+1. Build the circuit as shown above.
+2. Open `smart_street_light.ino` in the Arduino IDE (let it create the sketch folder if asked).
+3. Select **Arduino Uno** and the correct port, then upload.
+4. Open the Serial Monitor at 9600 baud, note the readings in light and dark, and adjust `DARK_LEVEL` and `LIGHT_LEVEL`.
 
-  Serial.print("Distance: ");
-  Serial.println(distance);
+## Applications
+Roads, parking areas, campuses, gardens and residential societies.
 
-  if (distance > 0 && distance <= 50) {
-    digitalWrite(buzzer, HIGH);
-    digitalWrite(led, HIGH);
-  }
-  else {
-    digitalWrite(buzzer, LOW);
-    digitalWrite(led, LOW);
-  }
-
-  delay(100);
-}
-working principle
--Ultrasonic sensor sends ultrasonic waves.
--Waves hit an obstacle and return to the sensor.
--Arduino calculates the distance.
--If an obstacle is within 50 cm, the buzzer sounds and LED glows.
--If no nearby obstacle is detected, the buzzer remains OFF
-
-expected output
-Obstacle distance alert
-100cm  --- No Alert
-50cm   --- Buzzer ON
-20cm   --- Buzzer ON
-
-Future improvements
--Water detection sensor.
--Voice announcement using DFPlayer Mini.
--GPS location tracking.
--Rechargeable battery.
--Vibration motor for silent alerts.
+## Future Improvements
+- Solar power with battery backup
+- IoT monitoring with an ESP32
+- Automatic fault detection for failed lamps
